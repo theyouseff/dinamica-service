@@ -327,6 +327,21 @@ footer{border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(2
 .xv-call b{display:block;font:600 14px var(--display);letter-spacing:.02em}
 .xv-call span{display:block;margin-top:3px;font:400 12.5px/1.4 var(--body);color:#33363c}
 .xv-call::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+/* failure markers */
+.xv-flag{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--body);color:#fff;pointer-events:none;z-index:3;animation:flagp 1.8s ease-out infinite}
+.xv-flag[hidden],.xv-key[hidden]{display:none}
+.xv-flag.lv2,.xv-key i.lv2{background:#e5483a}
+.xv-flag.lv1,.xv-key i.lv1{background:#e9a21a}
+@keyframes flagp{0%{box-shadow:0 0 0 0 rgba(229,72,58,.55)}70%{box-shadow:0 0 0 12px rgba(229,72,58,0)}100%{box-shadow:0 0 0 0 rgba(229,72,58,0)}}
+.xv-flag.lv1{animation-name:flagp1}
+@keyframes flagp1{0%{box-shadow:0 0 0 0 rgba(233,162,26,.55)}70%{box-shadow:0 0 0 12px rgba(233,162,26,0)}100%{box-shadow:0 0 0 0 rgba(233,162,26,0)}}
+.xv-key{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:rgba(8,8,10,.8);border:1px solid var(--line);font:500 12.5px var(--body);color:var(--steel);z-index:4;pointer-events:none;flex-wrap:wrap}
+.xv-key i{width:12px;height:12px;border-radius:50%;display:inline-block;margin-left:8px}
+.xv-key i:first-child{margin-left:0}
+.xv-call em{display:block;margin-top:6px;font:600 12px/1.35 var(--body);font-style:normal}
+.xv-call em.lv2{color:#c62f22}
+.xv-call em.lv1{color:#b87a0a}
+@media (prefers-reduced-motion:reduce){.xv-flag{animation:none}}
 /* sections */
 section{padding:110px 0;border-top:1px solid var(--line)}
 .eyebrow{display:inline-block;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--steel);margin-bottom:22px;padding:11px 24px 11px 27px;border:1px solid rgba(190,194,202,.4);border-radius:999px;background:rgba(14,14,17,.85);box-shadow:0 0 22px rgba(190,194,202,.22),inset 0 0 14px rgba(190,194,202,.07)}
@@ -1036,10 +1051,33 @@ async function init(){
     d_battery:{ru:['Аккумулятор и рукоятка','Съёмный литий-ионный аккумулятор с рукояткой и кнопкой включения. Со временем аккумулятор теряет ёмкость, а кнопка может залипать: пылесос работает меньше или не включается.'],uz:['Akkumulyator va dasta','Dasta va yoqish tugmasi bilan olinadigan litiy-ion akkumulyator. Vaqt o\'tishi bilan sig\'im kamayadi, tugma yopishib qolishi mumkin: changyutgich kamroq ishlaydi yoki yoqilmaydi.']},
     body:{ru:['Корпус','Каркас и боковые панели, на которых держится вся конструкция.'],uz:['Korpus','Butun konstruksiya tayanib turadigan karkas va yon panellar.']}
   };
+  // how often a part fails in service (2 = most often, 1 = often). General service experience, not exact statistics.
+  const RISK={
+    brew:[2,'Изнашивается и забивается кофейной пылью, нужна чистка и смазка','Eskiradi va kofe changi bilan tiqiladi, tozalash va moylash kerak'],
+    boiler:[2,'Накипь снижает нагрев и забивает каналы','Qatqaloq qizdirishni pasaytiradi va kanallarni tiqadi'],
+    milk:[2,'Остатки молока забивают трубку и клапаны','Sut qoldig\'i quvur va klapanlarni tiqadi'],
+    frother:[2,'Засор отверстий и накипь дают слабый пар','Teshiklar tiqilishi va qatqaloq bug\'ni zaiflashtiradi'],
+    pump:[1,'Шум и слабое давление при износе','Eskirganda shovqin va past bosim'],
+    grinder:[1,'Износ жерновов и засор','Tosh-pichoqlar eskirishi va tiqilishi'],
+    valve:[1,'Накипь заставляет его залипать','Qatqaloq uni yopishib qolishiga olib keladi'],
+    chute:[1,'Влажный кофе налипает и забивает канал','Nam kofe yopishib, kanalni tiqadi'],
+    filter:[1,'Нужно менять вовремя, иначе накипь','O\'z vaqtida almashtirmasa, qatqaloq paydo bo\'ladi'],
+    spout:[1,'Засор отверстий даёт неровную струю','Teshiklar tiqilsa, oqim notekis bo\'ladi'],
+    d_battery:[2,'Теряет ёмкость, пылесос работает меньше; кнопка может залипать','Sig\'imi kamayadi, changyutgich kamroq ishlaydi; tugma yopishib qolishi mumkin'],
+    d_roller:[2,'Волосы наматываются и тормозят валик','Sochlar o\'ralib, valikni sekinlashtiradi'],
+    d_prefilter:[2,'Забивается пылью, падает мощность','Chang bilan tiqilib, quvvat tushadi'],
+    d_postfilter:[2,'Забивается: перегрев и запах','Tiqiladi: qizish va hid'],
+    d_cyclone:[1,'Засор конусов даёт слабую тягу','Konuslar tiqilsa, tortish kuchsiz bo\'ladi'],
+    d_motor:[1,'Износ подшипников: шум и перегрев','Podshipnik eskirishi: shovqin va qizish'],
+    d_lcd:[1,'Трещины экрана и коды ошибок','Ekran yoriqlari va xato kodlari'],
+    d_wand:[1,'Контакты окисляются и теряют питание','Kontaktlar oksidlanib, quvvatni yo\'qotadi'],
+    d_bin:[1,'Защёлка и уплотнители изнашиваются','Qulf va zichlagichlar eskiradi'],
+    d_head:[1,'Шарнир и подшипники изнашиваются','Sharnir va podshipniklar eskiradi']
+  };
   const ORDER=['hopper','funnel','grinder','chute','brew','chamber','tank','filter','pump','valve','boiler','hoses','frother','milk','board','grounds','drip','panel','front','spout','cover','body'];
   const UI={
-    ru:{b1:'Разобрать',b2:'Собрать',h1:'Потяните, чтобы повернуть · нажмите, чтобы разобрать',h2:'Нажмите на деталь, чтобы приблизить и узнать, что это',call:'Здесь кофе смешивается с водой',i0:'Выберите деталь',i0p:'Нажмите на деталь или на кнопку ниже, чтобы узнать, зачем она нужна.'},
-    uz:{b1:'Ajratish',b2:'Yig\'ish',h1:'Aylantirish uchun suring · ajratish uchun bosing',h2:'Yaqinlashtirish va nima ekanini bilish uchun detalga bosing',call:'Bu yerda kofe suv bilan aralashadi',i0:'Detalni tanlang',i0p:'Nima uchun kerakligini bilish uchun detalga yoki quyidagi tugmaga bosing.'}
+    ru:{k2:'Ломается чаще всего',k1:'Ломается часто',r2:'Ломается чаще всего',r1:'Ломается часто',b1:'Разобрать',b2:'Собрать',h1:'Потяните, чтобы повернуть · нажмите, чтобы разобрать',h2:'Нажмите на деталь, чтобы приблизить и узнать, что это',call:'Здесь кофе смешивается с водой',i0:'Выберите деталь',i0p:'Нажмите на деталь или на кнопку ниже, чтобы узнать, зачем она нужна.'},
+    uz:{k2:'Eng ko\'p buziladi',k1:'Ko\'p buziladi',r2:'Eng ko\'p buziladi',r1:'Ko\'p buziladi',b1:'Ajratish',b2:'Yig\'ish',h1:'Aylantirish uchun suring · ajratish uchun bosing',h2:'Yaqinlashtirish va nima ekanini bilish uchun detalga bosing',call:'Bu yerda kofe suv bilan aralashadi',i0:'Detalni tanlang',i0p:'Nima uchun kerakligini bilish uchun detalga yoki quyidagi tugmaga bosing.'}
   };
 
   const stage=host;
@@ -1321,6 +1359,9 @@ async function init(){
     }
   }
   const call=document.createElement('div');call.className='xv-call';call.hidden=true;stage.appendChild(call);
+  const flags={};
+  for(const id of Object.keys(RISK)){const f=document.createElement('div');f.className='xv-flag lv'+RISK[id][0];f.textContent='!';f.hidden=true;stage.appendChild(f);flags[id]=f}
+  const keyEl=document.createElement('div');keyEl.className='xv-key';keyEl.hidden=true;stage.appendChild(keyEl);
 
   // ===================== Dyson V15 Detect (stick vacuum) =====================
   const dysonItems=[];items=dysonItems;
@@ -1459,8 +1500,9 @@ async function init(){
   const btn=document.getElementById('xvBtn'),hint=document.getElementById('xvHint');
   let sel=null,hov=null,goal=0,prog=0,hovT=null;
   const active=()=>sel;
-  function fillCall(){const id=active();if(!id)return;const d=PARTS[id][LANG()];const i=d[1].indexOf('. ');const first=i>0?d[1].slice(0,i+1):d[1];call.innerHTML='<b></b><span></span>';call.firstChild.textContent=d[0];call.lastChild.textContent=first}
-  function refresh(){const l=LANG(),u=UI[l];btn.textContent=goal?u.b2:u.b1;hint.textContent=goal?u.h2:u.h1;fillCall()}
+  function fillCall(){const id=active();if(!id)return;const d=PARTS[id][LANG()];const i=d[1].indexOf('. ');const first=i>0?d[1].slice(0,i+1):d[1];call.innerHTML='<b></b><span></span><em></em>';call.children[0].textContent=d[0];call.children[1].textContent=first;
+    const rk=RISK[id],em=call.children[2];if(rk){const u=UI[LANG()];em.textContent=(rk[0]===2?'● '+u.r2:'● '+u.r1)+': '+(LANG()==='uz'?rk[2]:rk[1]);em.className='lv'+rk[0]}else em.remove()}
+  function refresh(){const l=LANG(),u=UI[l];btn.textContent=goal?u.b2:u.b1;hint.textContent=goal?u.h2:u.h1;keyEl.innerHTML='<i class="lv2"></i>'+u.k2+'<i class="lv1"></i>'+u.k1;fillCall()}
   window.__xv=refresh;
   function paint(){
     const act=active();
@@ -1562,6 +1604,14 @@ async function init(){
     controls.autoRotateSpeed=goal?.5:1.1;
     controls.update();
     if(act&&prog>.6&&fdist){tmp.set(chPos.x,bb.max.y+.1,chPos.z);tmp.project(camera);const r=el.getBoundingClientRect();call.style.left=Math.max(120,Math.min(r.width-120,(tmp.x+1)/2*r.width))+'px';call.style.top=Math.max(70,(1-tmp.y)/2*r.height)+'px';call.hidden=false}else call.hidden=true;
+    {const showF=prog>.85&&!act;keyEl.hidden=!(prog>.85)||!!act;
+      const rr=el.getBoundingClientRect();
+      for(const id in flags){const f=flags[id];const mine=items.some(i=>i.id===id);
+        if(!mine||!showF){f.hidden=true;continue}
+        bb.makeEmpty();for(const it of items)if(it.id===id)bb.expandByObject(it.group);
+        if(bb.isEmpty()){f.hidden=true;continue}
+        bb.getCenter(tmp);tmp.y=bb.max.y+.12;tmp.project(camera);
+        f.style.left=((tmp.x+1)/2*rr.width)+'px';f.style.top=((1-tmp.y)/2*rr.height)+'px';f.hidden=false}}
     renderer.render(scene,camera);
   }
   refresh();requestAnimationFrame(frame);
