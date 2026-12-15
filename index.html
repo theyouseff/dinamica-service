@@ -176,8 +176,8 @@ nav a:hover{color:var(--text)}
 .plan.hot{border-color:color-mix(in srgb,var(--pc) 55%,transparent)}
 .pname{display:flex;align-items:center;gap:12px;font-family:var(--display);font-size:22px;letter-spacing:.12em;text-transform:uppercase}
 .pname i{width:12px;height:12px;border-radius:50%;background:var(--pc);box-shadow:0 0 14px var(--pc)}
-.price{display:flex;align-items:baseline;gap:10px}
-.price b{font-family:var(--display);font-weight:400;font-size:clamp(52px,6vw,72px);line-height:1;background:linear-gradient(180deg,#fff,#9a9ea6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.price{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.price b{font-family:var(--display);font-weight:400;font-size:clamp(36px,4.2vw,52px);line-height:1;background:linear-gradient(180deg,#fff,#9a9ea6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .price span{color:var(--muted);font-size:15px}
 .plan ul{list-style:none;flex:1;border-top:1px solid var(--line)}
 .plan li{padding:13px 0 13px 26px;border-bottom:1px solid var(--line);position:relative;color:#d8d8dc;font-size:15px}
@@ -645,14 +645,14 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,56px);let
       <div class="plan" style="--pc:#c08a5a">
         
         <div class="pname"><i></i><span data-i="tn1">Элегант</span></div>
-        <div class="price"><b>600</b><span data-i="tr_cur">тыс. сум</span></div>
+        <div class="price"><b>600 000</b><span data-i="tr_cur2">сум</span></div>
         <ul><li data-i="tp_prof">Профилактика</li><li data-i="tp_diag1">Диагностика</li></ul>
         <a class="btn ghost plan-btn" href="#order" data-i="tr_btn">Выбрать</a>
       </div>
       <div class="plan hot" style="--pc:#cfd2d8">
         <span class="badge" data-i="tr_pop">Популярный</span>
         <div class="pname"><i></i><span data-i="tn2">Престиж</span></div>
-        <div class="price"><b>800</b><span data-i="tr_cur">тыс. сум</span></div>
+        <div class="price"><b>800 000</b><span data-i="tr_cur2">сум</span></div>
         <ul><li data-i="tp_prof">Профилактика</li><li data-i="tp_diag1">Диагностика</li><li data-i="tp_sys">Обновление системы</li></ul>
         <a class="btn ghost plan-btn" href="#order" data-i="tr_btn">Выбрать</a>
       </div>
@@ -729,8 +729,8 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,56px);let
     <p class="od-sub" data-i="fm_sub">Заполните анкету, и мы свяжемся с вами.</p>
     <label><span data-i="fm_plan">Тариф</span>
       <select name="plan" id="fPlan">
-        <option value="Элегант · 600 тыс. сум">Элегант · 600</option>
-        <option value="Престиж · 800 тыс. сум">Престиж · 800</option>
+        <option value="Элегант · 600 000 сум">Элегант · 600 000</option>
+        <option value="Престиж · 800 000 сум">Престиж · 800 000</option>
         <option value="Эксклюзив · 1 250 000 сум">Эксклюзив · 1 250 000</option>
       </select></label>
     <label><span data-i="fm_name">Ваше имя</span><input name="name" id="fName" autocomplete="name" required></label>
