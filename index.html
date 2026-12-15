@@ -407,6 +407,7 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,56px);let
   section{padding:80px 0}
 }
 @media (max-width:480px){.steps{grid-template-columns:1fr}.brandrow>div{padding:32px 24px}}
+#works[hidden],a[href="#works"][hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -419,7 +420,7 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,56px);let
       <a href="#about" data-i="nav_about">О нас</a>
       <a href="#reviews" data-i="nav_reviews">Отзывы</a>
       <a href="#services" data-i="nav_services">Методика</a>
-      <a href="#works" data-i="nav_works">Работы</a>
+      <a href="#works" data-i="nav_works" hidden>Работы</a>
       <a href="#process" data-i="nav_process">Гайд</a>
       <a href="#plans" data-i="nav_plans">Тарифы</a>
       <div class="lang"><button data-l="ru" class="on">RU</button><button data-l="uz">UZ</button></div>
@@ -598,7 +599,7 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,56px);let
   </div>
 </section>
 
-<section id="works">
+<section id="works" hidden>
   <div class="wrap wk">
     <div class="eyebrow reveal" data-i="wk_eye">Работы</div>
     <h2 class="reveal" data-i="wk_h">Наши работы</h2>
