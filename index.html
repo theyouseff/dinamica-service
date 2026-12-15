@@ -2,6 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>
+/* Redirect from the free *.vercel.app address (old QR codes) to the custom domain.
+   After buying the domain, put it here, e.g. var NEW_DOMAIN='dinamica.uz'. Empty = redirect is off. */
+(function(){var NEW_DOMAIN='';
+if(NEW_DOMAIN&&/\.vercel\.app$/i.test(location.hostname)){location.replace('https://'+NEW_DOMAIN+location.pathname+location.search+location.hash)}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DINAMICA — Сервисный центр</title>
 <link rel="icon" href="favicon.ico" sizes="any">
