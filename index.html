@@ -1079,8 +1079,9 @@ const WORKS=Array.from({length:8},()=>({before:null,after:null}));
 (function(){
   /* Supabase (free DB) for public reviews. Fill both after creating the project (see supabase-setup.sql).
      The anon key is public by design; the table is protected by row-level security. Empty = Telegram fallback. */
-  const SB_URL='',SB_KEY='';
-  const api=SB_URL&&SB_KEY,H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+  const SB_URL='https://nultrhehbbyanmbntsng.supabase.co',SB_KEY='sb_publishable_jgK9Wlv87fC3hqCT-0cMKg_aLqgd_4r';
+  const api=SB_URL&&SB_KEY,H={apikey:SB_KEY,'Content-Type':'application/json'};
+  if(/^eyJ/.test(SB_KEY))H.Authorization='Bearer '+SB_KEY;
   const tt=k=>(T[document.documentElement.lang]||T.ru)[k];
   const toast=m=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
     t.textContent=m;t.classList.add('show');clearTimeout(t.__t);t.__t=setTimeout(()=>t.classList.remove('show'),4200)};

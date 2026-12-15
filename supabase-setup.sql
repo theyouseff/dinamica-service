@@ -13,3 +13,7 @@ alter table public.reviews enable row level security;
 -- anyone can read and add reviews; nobody can edit or delete through the public key
 create policy "reviews are public to read" on public.reviews for select to anon using (true);
 create policy "anyone can add a review"   on public.reviews for insert to anon with check (true);
+
+-- the project was created with "Grant API access to new tables automatically" off, so grant it explicitly
+grant usage on schema public to anon;
+grant select, insert on public.reviews to anon;
