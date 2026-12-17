@@ -1147,10 +1147,48 @@ const WORKS=Array.from({length:8},()=>({before:null,after:null}));
     document.querySelectorAll('#order .bad').forEach(x=>x.classList.remove('bad'));
     dlg.showModal();setTimeout(()=>document.getElementById('fName').focus(),50);
   }));
-  document.querySelectorAll('.segtabs button').forEach(t=>t.addEventListener('click',()=>{
-    document.querySelectorAll('.segtabs button').forEach(x=>x.classList.toggle('on',x===t));
-    document.querySelectorAll('#plans .plans').forEach(p=>{p.hidden=p.dataset.seg!==t.dataset.seg;p.classList.add('in')});
-  }));
+  /* plan tabs: animated switch (3 cards <-> 1 card: the two outer cards slide in/out) */
+  (function(){
+    const tabs=[...document.querySelectorAll('.segtabs button')],sets=[...document.querySelectorAll('#plans .plans')];
+    if(!tabs.length)return;
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let cur=0,token=0;
+    const ease='cubic-bezier(.22,.8,.24,1)';
+    const cards=p=>[...p.querySelectorAll('.plan')];
+    const finalize=seg=>{sets.forEach((p,i)=>{p.getAnimations({subtree:true}).forEach(x=>x.cancel());p.hidden=i!==seg;if(i===seg)p.classList.add('in')});cur=seg;
+      tabs.forEach(t=>{const on=+t.dataset.seg===seg;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)})};
+    const anim=(el,kf,o)=>el.animate(kf,Object.assign({easing:ease,fill:'both'},o)).finished.catch(()=>{});
+    tabs.forEach(t=>t.addEventListener('click',async()=>{
+      const seg=+t.dataset.seg;if(seg===cur&&!sets[seg].hidden)return;
+      const my=++token;finalize(cur);
+      tabs.forEach(x=>x.classList.toggle('on',x===t));
+      if(reduce){finalize(seg);return}
+      const out=sets[cur],inn=sets[seg],oc=cards(out),ic=cards(inn);
+      const wide=getComputedStyle(out).gridTemplateColumns.split(' ').length>1;
+      const dx=wide?70:0;
+      if(oc.length===3&&ic.length===1){            // 3 -> 1: outer cards leave, middle becomes the new card
+        await Promise.all([
+          anim(oc[0],{opacity:[1,0],transform:['none','translateX('+dx+'px) scale(.9)']},{duration:380}),
+          anim(oc[2],{opacity:[1,0],transform:['none','translateX('+(-dx)+'px) scale(.9)']},{duration:380}),
+          anim(oc[1],{opacity:[1,0]},{duration:260,delay:120})]);
+        if(my!==token)return;
+        finalize(seg);
+        anim(ic[0],{opacity:[0,1],transform:['scale(.96)','none']},{duration:320});
+      }else if(oc.length===1&&ic.length===3){      // 1 -> 3: card fades, outer cards fly in
+        await anim(oc[0],{opacity:[1,0],transform:['none','scale(.96)']},{duration:200});
+        if(my!==token)return;
+        finalize(seg);
+        anim(ic[1],{opacity:[0,1],transform:['scale(.96)','none']},{duration:320});
+        anim(ic[0],{opacity:[0,1],transform:['translateX('+dx+'px) scale(.9)','none']},{duration:460,delay:60});
+        anim(ic[2],{opacity:[0,1],transform:['translateX('+(-dx)+'px) scale(.9)','none']},{duration:460,delay:60});
+      }else{                                        // same size: soft cross-fade
+        await anim(out,{opacity:[1,0]},{duration:170});
+        if(my!==token)return;
+        finalize(seg);
+        anim(inn,{opacity:[0,1],transform:['translateY(8px)','none']},{duration:300});
+      }
+    }));
+  })();
   document.querySelectorAll('[data-order-seg]').forEach(b=>b.addEventListener('click',e=>{
     e.preventDefault();const dv=document.getElementById('fDev');if(dv&&!dv.value.trim())dv.value=['Робот-пылесос','Dyson','Кофемашина'][b.dataset.orderSeg];err.hidden=true;
     document.querySelectorAll('#order .bad').forEach(x=>x.classList.remove('bad'));
