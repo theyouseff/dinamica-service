@@ -483,6 +483,10 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,56px);let
   .mbar a{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border-radius:99px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--text)}
   .mbar a.fill{background:var(--steel);color:#000}
   .mbar svg{flex:none}
+  .callsheet{position:absolute;left:0;right:0;bottom:calc(100% + 10px);display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid rgba(190,194,202,.3);border-radius:26px;background:rgba(10,10,12,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 40px rgba(0,0,0,.55)}
+  .callsheet[hidden]{display:none}
+  .callsheet a{flex:none;min-height:54px;letter-spacing:.08em;font-size:17px;text-transform:none;font-weight:400;border-radius:20px}
+  .callsheet a:active{background:rgba(255,255,255,.08)}
   #toast{bottom:calc(98px + env(safe-area-inset-bottom))}
 }
 </style>
@@ -889,8 +893,12 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,56px);let
 </dialog>
 
 <div class="mbar" id="mbar">
-  <a href="tel:+998500045588" aria-label="Call"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span data-i="mb_call">Позвонить</span></a>
+  <a href="tel:+998500045588" id="callBtn" aria-label="Call" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span data-i="mb_call">Позвонить</span></a>
   <a href="#plans" class="fill"><span data-i="mb_req">Заявка</span></a>
+  <div class="callsheet" id="callSheet" role="menu" hidden>
+    <a href="tel:+998500045588" role="menuitem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+998 50 004 55 88</a>
+    <a href="tel:+998500045529" role="menuitem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+998 50 004 55 29</a>
+  </div>
 </div>
 <footer>
   <div class="wrap foot">
@@ -1079,6 +1087,16 @@ const WORKS=Array.from({length:8},()=>({before:null,after:null}));
 (function(){
   const bar=document.getElementById('mbar'),hero=document.querySelector('.hero');if(!bar||!hero||!('IntersectionObserver' in window))return;
   new IntersectionObserver(e=>bar.classList.toggle('show',!e[0].isIntersecting),{threshold:.15}).observe(hero);
+})();
+
+// phone bar: "Позвонить" opens a sheet with both numbers
+(function(){
+  const btn=document.getElementById('callBtn'),sheet=document.getElementById('callSheet');if(!btn||!sheet)return;
+  const set=o=>{sheet.hidden=!o;btn.setAttribute('aria-expanded',o)};
+  btn.addEventListener('click',e=>{e.preventDefault();set(sheet.hidden)});
+  document.addEventListener('click',e=>{if(!sheet.hidden&&!sheet.contains(e.target)&&!btn.contains(e.target))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+  addEventListener('scroll',()=>{if(!sheet.hidden)set(false)},{passive:true});
 })();
 
 // faq: smooth open/close
