@@ -456,6 +456,8 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,56px);let
   .cta{margin-top:34px}
   .btn{min-height:50px;display:inline-flex;align-items:center;justify-content:center;padding:0 38px;font-size:12px;letter-spacing:.22em}
   .hero .btn{min-width:240px}
+  /* iOS/Safari hides gradient-clipped text when a child has opacity: paint the unit and "+" with their own gradient */
+  .num i{opacity:1;background:linear-gradient(180deg,#fff,#9a9ea6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   /* rhythm and type */
   section{padding:84px 0}
   .eyebrow{font-size:11px;letter-spacing:.3em;padding:9px 20px 9px 23px;margin-bottom:20px}
