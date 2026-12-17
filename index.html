@@ -1120,7 +1120,7 @@ const WORKS=Array.from({length:8},()=>({before:null,after:null}));
 (function(){
   const dlg=document.getElementById('order');if(!dlg||!dlg.showModal)return;
   /* Google Sheets: paste the Apps Script web-app URL here (see apps-script.gs). Empty = Telegram fallback. */
-  const SHEET_URL='';
+  const SHEET_URL='https://script.google.com/macros/s/AKfycbxzp2sHHPbwAlNr7yeaghyr5lQFDQLY-QYF8FDxK9b1dtAak3C_bNFl6U-8Ilu-7w1_xw/exec';
   const f=document.getElementById('orderForm'),err=document.getElementById('fErr');
   const plans=[...document.querySelectorAll('.plan-btn')];
   plans.forEach((b,i)=>b.addEventListener('click',e=>{
